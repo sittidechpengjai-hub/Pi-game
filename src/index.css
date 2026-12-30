@@ -1,0 +1,416 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0f0d16;
+  --bg-velvet: #171323;
+  --bg-table: #1b1729;
+  --bg-panel: #221d32;
+  --bg-parchment: #f4ebd8;
+  --ink-light: #f6efe2;
+  --ink-muted: #b9afc8;
+  --ink-dark: #261f1d;
+  --brass: #d9a441;
+  --brass-bright: #f2c66d;
+  --brass-dim: #7f5d24;
+  --crimson: #d94a54;
+  --emerald: #3db37a;
+  --storm: #38bdf8;
+  --amber: #f59e0b;
+  --mana: #8b68f2;
+  --border-hair: rgba(242, 198, 109, 0.18);
+  --border-strong: rgba(242, 198, 109, 0.45);
+  --font-display: "Thonburi", "Leelawadee UI", "Noto Sans Thai", "Tahoma", "Sukhumvit Set", "Sarabun", system-ui, sans-serif;
+  --font-body: "Sukhumvit Set", "Sarabun", "Leelawadee UI", "Thonburi", "Noto Sans Thai", "Tahoma", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-obsidian);
+  color: var(--ink-light);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Storybook hand-crafted texture backdrop */
+.storybook-bg {
+  background-color: #0e0c15;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(217, 164, 65, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 10% 88%, rgba(45, 138, 96, 0.13), transparent 62%),
+    radial-gradient(ellipse 65% 45% at 92% 80%, rgba(188, 62, 74, 0.12), transparent 62%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+}
+
+/* Tabletop kingdom map frame */
+.realm-board-frame {
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(36, 54, 48, 0.42), transparent 72%),
+    linear-gradient(160deg, #1d2229 0%, #15141f 52%, #1b1826 100%);
+  border: 1.5px solid rgba(242, 198, 109, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 234, 184, 0.14),
+    inset 0 0 42px rgba(0, 0, 0, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.54);
+}
+
+.ornate-panel {
+  background: linear-gradient(180deg, rgba(34, 29, 50, 0.97) 0%, rgba(21, 18, 31, 0.99) 100%);
+  border: 1px solid rgba(242, 198, 109, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 190, 0.06),
+    0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+.ornate-btn-primary {
+  background: linear-gradient(180deg, #ecc065 0%, #c68a28 100%);
+  color: #19120a;
+  border: 1px solid #f9dca0;
+  box-shadow:
+    0 4px 16px rgba(217, 164, 65, 0.32),
+    inset 0 1px 0 rgba(255, 250, 224, 0.55);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), filter 140ms ease;
+}
+
+.ornate-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.ornate-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ornate-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Custom compositor-only animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes cardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cardGlowPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes placeBurst {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.5;
+  }
+  52% {
+    transform: scale(1.09);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shockwaveRing {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes resourcePop {
+  0% {
+    transform: translateY(0px) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1);
+  }
+}
+
+@keyframes lungeRight {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(18px) scale(1.07); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes lungeLeft {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-18px) scale(1.07); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes rewardFlipIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes damageFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.98);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-card-enter {
+  animation: cardEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-place-burst {
+  animation: placeBurst 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-shockwave {
+  animation: shockwaveRing 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-resource-pop {
+  animation: resourcePop 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-lunge-right {
+  animation: lungeRight 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-lunge-left {
+  animation: lungeLeft 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-hit-shake {
+  animation: hitShake 360ms ease-in-out;
+}
+
+.animate-reward-in {
+  animation: rewardFlipIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-damage-float {
+  animation: damageFloat 760ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Living 2.5D pixel terrain & board sprite animations */
+@keyframes swayTree {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.6deg); }
+}
+
+@keyframes waveShift {
+  0%, 100% { transform: translateX(0px); }
+  50% { transform: translateX(3px); }
+}
+
+@keyframes runePulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes cloudDrift {
+  0% { transform: translateX(-2px); opacity: 0.35; }
+  50% { transform: translateX(3px); opacity: 0.72; }
+  100% { transform: translateX(-2px); opacity: 0.35; }
+}
+
+@keyframes grassBreeze {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(8deg); }
+}
+
+@keyframes pixelBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.1px); }
+}
+
+@keyframes flameFlicker {
+  0%, 100% { opacity: 0.78; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.14); }
+}
+
+@keyframes spriteDrop {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.75); }
+  62% { opacity: 1; transform: translateY(2px) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+
+@keyframes relicFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.6px); }
+}
+
+.animate-sway-tree {
+  animation: swayTree 3.8s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+.animate-wave-shift {
+  animation: waveShift 3.2s ease-in-out infinite;
+}
+
+.animate-rune-pulse {
+  animation: runePulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-cloud-drift {
+  animation: cloudDrift 5.2s ease-in-out infinite;
+}
+
+.animate-grass-breeze {
+  animation: grassBreeze 3.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.animate-pixel-bob {
+  animation: pixelBob 1.9s ease-in-out infinite;
+}
+
+.animate-flame-flicker {
+  animation: flameFlicker 0.9s steps(2, end) infinite;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.animate-sprite-drop {
+  animation: spriteDrop 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-relic-float {
+  animation: relicFloat 2.6s ease-in-out infinite;
+}
+
+.animate-fade-in {
+  animation: fadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-card-enter,
+  .animate-place-burst,
+  .animate-shockwave,
+  .animate-resource-pop,
+  .animate-lunge-right,
+  .animate-lunge-left,
+  .animate-hit-shake,
+  .animate-reward-in,
+  .animate-damage-float,
+  .animate-sway-tree,
+  .animate-wave-shift,
+  .animate-rune-pulse,
+  .animate-cloud-drift,
+  .animate-grass-breeze,
+  .animate-pixel-bob,
+  .animate-flame-flicker,
+  .animate-sprite-drop,
+  .animate-relic-float,
+  .animate-fade-in {
+    animation: none !important;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(16, 14, 23, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 164, 65, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 164, 65, 0.55);
+}

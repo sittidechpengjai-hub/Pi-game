@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private cloud save document containing the active campaign state (with flattened boardCells), meta unlock progress, and user settings for a single authenticated player.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the owning Firebase Auth user (must match path userId and request.auth.uid).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "description": "Cloud save schema version (currently 1)."
+        },
+        "clientSavedAtMs": {
+          "type": "number",
+          "description": "Epoch timestamp in milliseconds of the last meaningful save on client for conflict comparison."
+        },
+        "gameState": {
+          "type": "object",
+          "description": "Serialized native map of the active GameState (with board flattened to boardCells list of length 35), or null when no run is active."
+        },
+        "meta": {
+          "type": "object",
+          "description": "Permanent player progress: unlockedLeaderIds, unlockedEndless, totalRunsWon, totalRunsPlayed, bestRound, defeatedBossIds, discoveredCardIds."
+        },
+        "settings": {
+          "type": "object",
+          "description": "User preferences: soundEnabled (boolean) and battleSpeed ('normal' | 'fast')."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp validated against request.time."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp validated against request.time."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "clientSavedAtMs",
+        "gameState",
+        "meta",
+        "settings",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saves/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/UserSave"
+      },
+      "description": "Strictly owner-private cloud save slot (restricted to saveId == 'current') storing active run state, meta unlocks, and preferences."
+    }
+  }
+}

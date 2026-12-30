@@ -1,0 +1,270 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Primitive helpers ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidMeta(meta) {
+      return meta is map
+        && meta.keys().hasAll([
+          'unlockedLeaderIds',
+          'unlockedEndless',
+          'totalRunsWon',
+          'totalRunsPlayed',
+          'bestRound',
+          'defeatedBossIds',
+          'discoveredCardIds'
+        ])
+        && meta.keys().hasOnly([
+          'unlockedLeaderIds',
+          'unlockedEndless',
+          'totalRunsWon',
+          'totalRunsPlayed',
+          'bestRound',
+          'defeatedBossIds',
+          'discoveredCardIds'
+        ])
+        && isStringList(meta.unlockedLeaderIds, 32)
+        && meta.unlockedEndless is bool
+        && meta.totalRunsWon is number && meta.totalRunsWon >= 0 && meta.totalRunsWon <= 100000
+        && meta.totalRunsPlayed is number && meta.totalRunsPlayed >= 0 && meta.totalRunsPlayed <= 100000
+        && meta.bestRound is number && meta.bestRound >= 0 && meta.bestRound <= 10000
+        && isStringList(meta.defeatedBossIds, 64)
+        && isStringList(meta.discoveredCardIds, 200);
+    }
+
+    function isValidSettings(settings) {
+      return settings is map
+        && settings.keys().hasAll(['soundEnabled', 'battleSpeed'])
+        && settings.keys().hasOnly(['soundEnabled', 'battleSpeed'])
+        && settings.soundEnabled is bool
+        && settings.battleSpeed in ['normal', 'fast'];
+    }
+
+    function isValidResources(res) {
+      return res is map
+        && res.keys().hasAll(['gold', 'food', 'mana'])
+        && res.keys().hasOnly(['gold', 'food', 'mana'])
+        && res.gold is number && res.gold >= 0 && res.gold <= 1000000
+        && res.food is number && res.food >= 0 && res.food <= 1000000
+        && res.mana is number && res.mana >= 0 && res.mana <= 1000000;
+    }
+
+    function isValidCloudGameState(gs) {
+      return gs is map
+        && gs.keys().hasAll([
+          'version',
+          'phase',
+          'round',
+          'act',
+          'isEndless',
+          'difficulty',
+          'leaderId',
+          'cityHp',
+          'cityMaxHp',
+          'resources',
+          'resourceCaps',
+          'boardCells',
+          'unlockedCardsCount',
+          'draftHand',
+          'draftResolved',
+          'skippedThisRound',
+          'activeEnemy',
+          'nextEnemyDebuffAtk',
+          'nextEnemyDebuffHp',
+          'shieldBonus',
+          'blessings',
+          'unlockedFactionPools',
+          'ownedCardIds',
+          'usedOneShotIds',
+          'activeRules',
+          'pendingEvent',
+          'pendingRewards',
+          'lastBattle',
+          'lastEventResult',
+          'stats',
+          'roundBonusUsed',
+          'instanceCounter',
+          'seed',
+          'lastSavedAt',
+          'pendingUnlocks'
+        ])
+        && gs.keys().hasOnly([
+          'version',
+          'phase',
+          'round',
+          'act',
+          'isEndless',
+          'difficulty',
+          'leaderId',
+          'cityHp',
+          'cityMaxHp',
+          'resources',
+          'resourceCaps',
+          'boardCells',
+          'unlockedCardsCount',
+          'draftHand',
+          'draftResolved',
+          'skippedThisRound',
+          'activeEnemy',
+          'nextEnemyDebuffAtk',
+          'nextEnemyDebuffHp',
+          'shieldBonus',
+          'blessings',
+          'unlockedFactionPools',
+          'ownedCardIds',
+          'usedOneShotIds',
+          'activeRules',
+          'pendingEvent',
+          'pendingRewards',
+          'lastBattle',
+          'lastEventResult',
+          'stats',
+          'roundBonusUsed',
+          'instanceCounter',
+          'seed',
+          'lastSavedAt',
+          'pendingUnlocks'
+        ])
+        && gs.version is number && gs.version >= 1 && gs.version <= 100
+        && gs.phase in ['playing', 'battle', 'reward', 'event', 'victory', 'defeat']
+        && gs.round is number && gs.round >= 1 && gs.round <= 10000
+        && gs.act in [1, 2, 3]
+        && gs.isEndless is bool
+        && gs.difficulty in ['traveler', 'conqueror', 'sovereign']
+        && isBoundedString(gs.leaderId, 1, 64)
+        && gs.cityHp is number && gs.cityHp >= 0 && gs.cityHp <= 100000
+        && gs.cityMaxHp is number && gs.cityMaxHp >= 1 && gs.cityMaxHp <= 100000
+        && isValidResources(gs.resources)
+        && isValidResources(gs.resourceCaps)
+        && gs.boardCells is list && gs.boardCells.size() == 35 && gs.boardCells[0] is map
+        && gs.unlockedCardsCount is number && gs.unlockedCardsCount >= 0 && gs.unlockedCardsCount <= 35
+        && gs.draftHand is list && gs.draftHand.size() <= 10
+        && gs.draftResolved is bool
+        && gs.skippedThisRound is bool
+        && gs.activeEnemy is map
+        && gs.nextEnemyDebuffAtk is number
+        && gs.nextEnemyDebuffHp is number
+        && gs.shieldBonus is number
+        && isStringList(gs.blessings, 50)
+        && isStringList(gs.unlockedFactionPools, 20)
+        && isStringList(gs.ownedCardIds, 200)
+        && isStringList(gs.usedOneShotIds, 100)
+        && isStringList(gs.activeRules, 100)
+        && (gs.pendingEvent == null || gs.pendingEvent is map)
+        && gs.pendingRewards is list && gs.pendingRewards.size() <= 10
+        && (gs.lastBattle == null || gs.lastBattle is map)
+        && (gs.lastEventResult == null || isBoundedString(gs.lastEventResult, 0, 500))
+        && gs.stats is map
+        && gs.roundBonusUsed is bool
+        && gs.instanceCounter is number
+        && gs.seed is number
+        && isBoundedString(gs.lastSavedAt, 0, 64)
+        && gs.pendingUnlocks is list && gs.pendingUnlocks.size() <= 32;
+    }
+
+    function isValidUserSave(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'schemaVersion',
+          'clientSavedAtMs',
+          'gameState',
+          'meta',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'schemaVersion',
+          'clientSavedAtMs',
+          'gameState',
+          'meta',
+          'settings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.schemaVersion == 1
+        && data.clientSavedAtMs is number && data.clientSavedAtMs > 0
+        && (data.gameState == null || isValidCloudGameState(data.gameState))
+        && isValidMeta(data.meta)
+        && isValidSettings(data.settings)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Strictly owner-private cloud save slot (only saveId == 'current')
+    match /users/{userId}/saves/{saveId} {
+      allow get: if isSignedIn() && isValidId(userId) && saveId == 'current' && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && saveId == 'current'
+        && isOwner(userId)
+        && isValidUserSave(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && saveId == 'current'
+        && isOwner(userId)
+        && isValidUserSave(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'clientSavedAtMs',
+          'gameState',
+          'meta',
+          'settings',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && saveId == 'current'
+        && isOwner(userId);
+    }
+  }
+}
